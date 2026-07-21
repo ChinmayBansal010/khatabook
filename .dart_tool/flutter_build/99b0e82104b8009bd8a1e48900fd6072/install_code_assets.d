@@ -1,0 +1,1 @@
+ D:\\projects\\AndroidStudio\\khatapp\\.dart_tool\\flutter_build\\99b0e82104b8009bd8a1e48900fd6072\\native_assets.json: 

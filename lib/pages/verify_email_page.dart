@@ -74,58 +74,73 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
     final email = FirebaseAuth.instance.currentUser?.email ?? "";
 
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.mark_email_unread_outlined,
-                size: 80,
-                color: Colors.teal,
-              ),
-              const SizedBox(height: 20),
-
-              const Text(
-                "Verify your email",
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-
-              Text(
-                "We sent a verification link to:\n$email",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[700]),
-              ),
-              const SizedBox(height: 20),
-
-              const Text(
-                "Open your email app and click the link.\nWe’ll auto-detect once it’s verified.",
-                textAlign: TextAlign.center,
-              ),
-
-              const SizedBox(height: 30),
-
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: resendCooldown ? null : resendEmail,
-                  child: resendCooldown
-                      ? Text("Resend in $cooldownSeconds s")
-                      : const Text("Resend verification email"),
+              Container(
+                padding: const EdgeInsets.all(32),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.mark_email_unread_rounded,
+                  size: 80,
+                  color: Colors.orange,
                 ),
               ),
-
+              const SizedBox(height: 48),
+              const Text(
+                "Verify your email",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF1A1A1A),
+                  letterSpacing: -0.5,
+                ),
+              ),
               const SizedBox(height: 16),
-
-              TextButton(
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: TextStyle(color: Colors.grey[600], fontSize: 16, height: 1.5),
+                  children: [
+                    const TextSpan(text: "We've sent a verification link to\n"),
+                    TextSpan(
+                      text: email,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1A1A1A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 48),
+              ElevatedButton(
+                onPressed: resendCooldown ? null : resendEmail,
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: resendCooldown ? Colors.grey[100] : Theme.of(context).primaryColor,
+                  foregroundColor: resendCooldown ? Colors.grey[500] : Colors.white,
+                ),
+                child: Text(
+                  resendCooldown
+                      ? "Resend in ${cooldownSeconds}s"
+                      : "Resend Email",
+                ),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton(
                 onPressed: () async {
                   setState(() => checking = true);
                   await FirebaseAuth.instance.currentUser?.reload();
-                  final verified =
-                      FirebaseAuth.instance.currentUser?.emailVerified ?? false;
+                  final verified = FirebaseAuth.instance.currentUser?.emailVerified ?? false;
                   setState(() => checking = false);
 
                   if (verified && mounted) {
@@ -133,21 +148,32 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                       context,
                       MaterialPageRoute(builder: (_) => const MainPage()),
                     );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Email not verified yet"),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
                   }
                 },
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 56),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  side: BorderSide(color: Colors.grey[200]!),
+                ),
                 child: checking
                     ? const SizedBox(
-                  height: 18,
-                  width: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-                    : const Text("I’ve verified manually"),
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text(
+                        "I've Verified Manually", 
+                        style: TextStyle(color: Color(0xFF1A1A1A), fontWeight: FontWeight.bold)
+                      ),
               ),
-
-              const SizedBox(height: 20),
-
-              Divider(color: Colors.grey[300]),
-
+              const SizedBox(height: 40),
               TextButton(
                 onPressed: () async {
                   await auth.signOut();
@@ -155,13 +181,13 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(builder: (_) => const LoginPage()),
-                          (_) => false,
+                      (_) => false,
                     );
                   }
                 },
                 child: const Text(
-                  "Wrong email? Log out",
-                  style: TextStyle(color: Colors.red),
+                  "Use a different email? Log out",
+                  style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
