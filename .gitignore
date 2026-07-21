@@ -1,3 +1,38 @@
-/lib/firebase_options.dart
-/firebase.json
-/android/app/google-services.json
+# IDE
+.idea/
+.vscode/
+
+# Flutter
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub/
+build/
+
+# Dart
+.dart_server/
+
+# Android
+**/local.properties
+**/captures/
+.gradle/
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+
+# macOS
+macos/Pods/
+
+# Generated
+*.log
+*.tmp
+*.lock
+
+# Environment / Secrets
+.env
+.env.*
+android/key.properties
+*.jks
+*.keystore

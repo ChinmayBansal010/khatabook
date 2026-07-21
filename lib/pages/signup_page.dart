@@ -14,27 +14,58 @@ class _SignupPageState extends State<SignupPage> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
-
   final _formKey = GlobalKey<FormState>();
 
   bool loading = false;
   bool obscurePassword = true;
 
   @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    confirmController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+        backgroundColor: Colors.transparent,
+      ),
+      extendBodyBehindAppBar: true,
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(),
-                const SizedBox(height: 32),
-                _buildForm(),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Theme.of(context).primaryColor.withValues(alpha: 0.05),
+                Colors.white,
               ],
+            ),
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 20),
+                  _buildHeader(),
+                  const SizedBox(height: 40),
+                  _buildForm(),
+                  const SizedBox(height: 40),
+                  _buildFooter(),
+                  const SizedBox(height: 24),
+                ],
+              ),
             ),
           ),
         ),
@@ -44,34 +75,37 @@ class _SignupPageState extends State<SignupPage> {
 
   Widget _buildHeader() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          height: 120,
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
+            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(20),
-            gradient: const LinearGradient(
-              colors: [Colors.teal, Colors.tealAccent],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
           ),
-          child: const Center(
-            child: Icon(
-              Icons.person_add_alt_1,
-              size: 50,
-              color: Colors.white,
-            ),
+          child: Icon(
+            Icons.person_add_rounded,
+            size: 40,
+            color: Theme.of(context).primaryColor,
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         const Text(
           "Create Account",
-          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF1A1A1A),
+          ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
-          "Start managing your khata",
-          style: TextStyle(color: Colors.grey[600]),
+          "Start managing your expenses effortlessly today.",
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -85,79 +119,93 @@ class _SignupPageState extends State<SignupPage> {
           TextFormField(
             controller: emailController,
             keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
             decoration: const InputDecoration(
-              labelText: "Email",
+              labelText: "Email Address",
               prefixIcon: Icon(Icons.email_outlined),
+              hintText: "example@mail.com",
             ),
             validator: (v) {
-              if (v == null || v.isEmpty) return "Email required";
-              if (!v.contains('@')) return "Invalid email";
+              if (v == null || v.isEmpty) return "Email is required";
+              if (!v.contains('@')) return "Enter a valid email";
               return null;
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           TextFormField(
             controller: passwordController,
             obscureText: obscurePassword,
-            autofillHints: const [AutofillHints.newPassword],
             decoration: InputDecoration(
               labelText: "Password",
-              prefixIcon: const Icon(Icons.lock_outline),
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
               suffixIcon: IconButton(
                 icon: Icon(
-                  obscurePassword
-                      ? Icons.visibility_off
-                      : Icons.visibility,
+                  obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  size: 20,
                 ),
-                onPressed: () {
-                  setState(() => obscurePassword = !obscurePassword);
-                },
+                onPressed: () => setState(() => obscurePassword = !obscurePassword),
               ),
             ),
             validator: (v) {
-              if (v == null || v.isEmpty) return "Password required";
+              if (v == null || v.isEmpty) return "Password is required";
               if (v.length < 6) return "Minimum 6 characters";
               return null;
             },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           TextFormField(
             controller: confirmController,
             obscureText: obscurePassword,
             decoration: const InputDecoration(
-              labelText: "Confirm password",
-              prefixIcon: Icon(Icons.lock),
+              labelText: "Confirm Password",
+              prefixIcon: Icon(Icons.lock_clock_outlined),
             ),
             validator: (v) {
-              if (v != passwordController.text) {
-                return "Passwords do not match";
-              }
+              if (v != passwordController.text) return "Passwords do not match";
               return null;
             },
           ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: loading ? null : signUp,
-              child: loading
-                  ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-                  : const Text("Create account"),
+          const SizedBox(height: 32),
+          ElevatedButton(
+            onPressed: loading ? null : signUp,
+            style: ElevatedButton.styleFrom(
+              elevation: 4,
+              shadowColor: Theme.of(context).primaryColor.withValues(alpha: 0.3),
             ),
-          ),
-          const SizedBox(height: 16),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Already have an account? Login"),
+            child: loading
+                ? const SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                : const Text("Create Account"),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildFooter() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          "Already have an account? ",
+          style: TextStyle(color: Colors.grey[600]),
+        ),
+        GestureDetector(
+          onTap: () => Navigator.pop(context),
+          child: Text(
+            "Sign In",
+            style: TextStyle(
+              color: Theme.of(context).primaryColor,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -188,7 +236,13 @@ class _SignupPageState extends State<SignupPage> {
 
   void showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg)),
+      SnackBar(
+        content: Text(msg),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF1A1A1A),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        margin: const EdgeInsets.all(16),
+      ),
     );
   }
 }
